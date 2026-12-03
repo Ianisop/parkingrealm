@@ -1,15 +1,64 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System.Globalization;
+using System.Threading.RateLimiting;
 using ParkingRealm.Booking;
+using ParkingRealm.Authentication;
 using ParkingRealm.Data;
 using ParkingRealm.Endpoints;
 using ParkingRealm.Registry;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+    options.SwaggerDoc("v1", new()
+    {
+        Title = "ParkingRealm API",
+        Version = "v1",
+        Description = "Sign in using POST /api/auth/login to test authenticated endpoints. " +
+            "Swagger UI uses the session cookie and automatically supplies CSRF tokens for write requests."
+    }));
+
+var rateLimitPermitLimit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 100);
+var rateLimitWindowSeconds = builder.Configuration.GetValue("RateLimiting:WindowSeconds", 60);
+if (rateLimitPermitLimit <= 0 || rateLimitWindowSeconds <= 0)
+    throw new InvalidOperationException("RateLimiting:PermitLimit and RateLimiting:WindowSeconds must be positive integers.");
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.MapToIPv6().ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = rateLimitPermitLimit,
+                Window = TimeSpan.FromSeconds(rateLimitWindowSeconds),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            context.HttpContext.Response.Headers["Retry-After"] =
+                Math.Ceiling(retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { error = "Too many requests. Please try again later." }, cancellationToken);
+    };
+});
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<ReservationService>();
+builder.Services.AddScoped<LoginService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOptions<LoginSecurityOptions>()
+    .BindConfiguration(LoginSecurityOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddHttpClient<IVehicleRegistry, HttpVehicleRegistry>(client =>
 {
     var baseUrl = builder.Configuration["VehicleRegistry:BaseUrl"];
@@ -34,6 +83,14 @@ builder.Services
     .AddRoles<IdentityRole>()
     .AddSignInManager()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.AddOptions<IdentityOptions>()
+    .Configure<IOptions<LoginSecurityOptions>>((identity, security) =>
+    {
+        identity.Lockout.AllowedForNewUsers = true;
+        identity.Lockout.MaxFailedAccessAttempts = security.Value.AccountMaxFailedAttempts;
+        identity.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(security.Value.AccountLockoutMinutes);
+    });
 
 builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     // Check the stamp on every request so a deleted user's session ends immediately.
@@ -76,7 +133,11 @@ if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddCors(options =>
         options.AddPolicy("ReactDev", policy =>
-            policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+            policy.WithOrigins("http://localhost:3000")
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials()
+                .WithExposedHeaders("Retry-After")));
 }
 
 var app = builder.Build();
@@ -130,8 +191,28 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.UseCors("ReactDev");
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("v1/swagger.json", "ParkingRealm API v1");
+        options.UseRequestInterceptor("""
+            async (request) => {
+                const url = new URL(request.url, window.location.href);
+                if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method.toUpperCase()) &&
+                    !url.pathname.includes("/api/auth/")) {
+                    const response = await fetch("../api/antiforgery", { credentials: "same-origin" });
+                    if (response.ok) {
+                        const token = await response.json();
+                        request.headers["X-CSRF-TOKEN"] = token.requestToken;
+                    }
+                }
+                return request;
+            }
+            """);
+    });
 }
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

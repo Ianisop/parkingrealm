@@ -41,6 +41,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
+        // General regression tests share one IP; dedicated security tests enforce the real quotas.
+        builder.UseSetting("RateLimiting:PermitLimit", "10000");
+        builder.UseSetting("LoginSecurity:IpMaxFailedAttempts", "1000");
         // Development auto-migrates at startup, which would throw before any request for an unreachable database.
         if (connectionString == UnreachableConnectionString)
             builder.UseEnvironment("Testing");

@@ -182,13 +182,13 @@ public class LoginEndpointTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Database_failure_returns_generic_500_with_no_cookie_and_no_leak()
+    public async Task Database_failure_returns_generic_503_with_no_cookie_and_no_leak()
     {
         await using var unreachable = new ApiFactory(ApiFactory.UnreachableConnectionString);
 
         var response = await unreachable.CreateClient().PostAsJsonAsync("/api/auth/login", new { email = "a@example.com", password = Password });
 
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.False(response.Headers.Contains("Set-Cookie"));
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("SqlException", body);

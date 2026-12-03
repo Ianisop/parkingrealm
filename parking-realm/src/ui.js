@@ -5,6 +5,7 @@ export function Icon({ name, className = 'h-5 w-5' }) {
     chart: 'M4 20h16M7 16v-5m5 5V4m5 12V8',
     users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7a4 4 0 0 1 0 8',
     check: 'm5 12 4 4L19 6',
+    shield: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-4-10 3 3 5-6',
     arrow: 'M5 12h14m-6-6 6 6-6 6',
   };
   return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.parking} /></svg>;

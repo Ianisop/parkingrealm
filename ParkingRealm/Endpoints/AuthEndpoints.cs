@@ -1,6 +1,9 @@
 using System.Security.Claims;
+using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ParkingRealm.Authentication;
 using ParkingRealm.Data;
 
 namespace ParkingRealm.Endpoints;
@@ -12,27 +15,41 @@ public static class AuthEndpoints
         app.MapPost("/api/auth/register", RegisterAsync);
         app.MapPost("/api/auth/login", LoginAsync);
         app.MapGet("/api/auth/me", GetCurrentUserAsync).RequireAuthorization();
+        app.MapGet("/api/auth/login-attempts", GetLoginAttemptsAsync).RequireAuthorization();
     }
 
     private static async Task<IResult> LoginAsync(
         LoginRequest request,
-        UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        HttpContext context,
+        LoginService loginService,
+        CancellationToken ct)
     {
-        var errors = request.Validate();
-        if (errors.Count > 0)
-            return Results.ValidationProblem(errors);
-
-        var user = await userManager.FindByEmailAsync(request.Email!.Trim());
-        if (user is null || user.DeletedAt is not null)
-            return InvalidCredentials();
-
-        var check = await signInManager.CheckPasswordSignInAsync(user, request.Password!, lockoutOnFailure: false);
-        if (!check.Succeeded)
-            return InvalidCredentials();
-
-        await signInManager.SignInAsync(user, isPersistent: false);
-        return Results.Ok(ToUserResponse(user, await userManager.IsInRoleAsync(user, AdministratorProvisioning.RoleName)));
+        context.Response.Headers.CacheControl = "no-store";
+        var result = await loginService.LoginAsync(request, context.Connection.RemoteIpAddress, ct);
+        switch (result.Outcome)
+        {
+            case LoginAttemptOutcome.Succeeded:
+                await context.SignInAsync(IdentityConstants.ApplicationScheme, result.Principal!,
+                    new AuthenticationProperties { IsPersistent = false });
+                var user = result.User!;
+                return Results.Ok(new
+                {
+                    user.Id, user.Email, user.FirstName, user.LastName,
+                    IsAdministrator = result.Principal!.IsInRole(AdministratorProvisioning.RoleName),
+                    LoginActivity = result.Activity
+                });
+            case LoginAttemptOutcome.InvalidRequest:
+                return Results.ValidationProblem(result.Errors!);
+            case LoginAttemptOutcome.RateLimited:
+                context.Response.Headers["Retry-After"] = result.RetryAfterSeconds!.Value.ToString(CultureInfo.InvariantCulture);
+                return Results.Problem(title: "Too many failed login attempts. Try again later.",
+                    statusCode: StatusCodes.Status429TooManyRequests);
+            case LoginAttemptOutcome.Unavailable:
+                return Results.Problem(title: "Login is temporarily unavailable. Try again later.",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            default:
+                return InvalidCredentials();
+        }
     }
 
     private static async Task<IResult> GetCurrentUserAsync(ClaimsPrincipal principal, UserManager<ApplicationUser> userManager)
@@ -43,7 +60,25 @@ public static class AuthEndpoints
             : Results.Ok(ToUserResponse(user, principal.IsInRole(AdministratorProvisioning.RoleName)));
     }
 
-    // Same response for an unknown email and a wrong password, so registered emails are not revealed.
+    private static async Task<IResult> GetLoginAttemptsAsync(
+        ClaimsPrincipal principal, UserManager<ApplicationUser> userManager, ApplicationDbContext db,
+        HttpResponse response, CancellationToken ct)
+    {
+        response.Headers.CacheControl = "no-store";
+        var user = await userManager.GetUserAsync(principal);
+        if (user is null || user.DeletedAt is not null)
+            return Results.Unauthorized();
+
+        var attempts = await db.LoginAttempts.AsNoTracking()
+            .Where(a => a.UserId == user.Id && (a.Outcome == LoginAttemptOutcome.Succeeded ||
+                a.Outcome == LoginAttemptOutcome.Failed || a.Outcome == LoginAttemptOutcome.LockedOut))
+            .OrderByDescending(a => a.OccurredAt).ThenByDescending(a => a.Id)
+            .Take(50)
+            .Select(a => new { a.OccurredAt, a.IpAddress, a.Outcome }).ToListAsync(ct);
+        return Results.Ok(attempts.Select(a => new { a.OccurredAt, a.IpAddress, Outcome = a.Outcome.ToString() }));
+    }
+
+    // Unknown, deleted, locked accounts and wrong passwords all receive the same response.
     private static IResult InvalidCredentials() =>
         Results.Problem(title: "Invalid email or password.", statusCode: StatusCodes.Status401Unauthorized);
 

@@ -10,6 +10,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<ParkingSpace> ParkingSpaces => Set<ParkingSpace>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<LoginAttempt> LoginAttempts => Set<LoginAttempt>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -22,6 +23,15 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
             // Identity's default EmailIndex is not unique; enforce it in the database too.
             user.HasIndex(u => u.NormalizedEmail).IsUnique().HasFilter("[NormalizedEmail] IS NOT NULL");
+        });
+
+        builder.Entity<LoginAttempt>(attempt =>
+        {
+            attempt.Property(a => a.IpAddress).HasMaxLength(45).IsRequired();
+            attempt.Property(a => a.Outcome).HasConversion<string>().HasMaxLength(24);
+            attempt.HasIndex(a => new { a.IpAddress, a.OccurredAt });
+            attempt.HasOne<ApplicationUser>().WithMany().HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<ParkingSpace>(space =>

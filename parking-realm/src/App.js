@@ -6,6 +6,7 @@ import BookingPage from './BookingPage';
 import VehiclesPage from './VehiclesPage';
 import BookingStatisticsPage from './BookingStatisticsPage';
 import UsersPage from './UsersPage';
+import LoginActivityPage from './LoginActivityPage';
 import { Brand, Icon } from './ui';
 import './RegisterPage.css';
 
@@ -13,6 +14,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [view, setView] = useState('login');
+  const [loginNoticeDismissed, setLoginNoticeDismissed] = useState(false);
 
   // Restore the login state from the session cookie, e.g. after a page reload.
   useEffect(() => {
@@ -37,6 +39,8 @@ function App() {
   }
 
   if (user) {
+    const activity = user.loginActivity;
+    const failedAttempts = activity?.failedAttemptsSinceLastLogin ?? 0;
     return (
       <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:p-4">Gå til indhold</a>
@@ -46,9 +50,10 @@ function App() {
           <nav aria-label="Navigation" className="mt-5 flex gap-2 overflow-x-auto lg:mt-0 lg:flex-col">
             {[
               ['booking', 'Book parkering', 'parking'], ['vehicles', 'Mine køretøjer', 'car'],
+              ['security', 'Loginforsøg', 'shield'],
               ...(user.isAdministrator ? [['statistics', 'Bookingstatistik', 'chart'], ['users', 'Brugere', 'users']] : []),
             ].map(([key, label, icon]) => <button key={key} type="button" className="nav-item"
-              aria-current={(view === key || (key === 'booking' && !['vehicles', 'statistics', 'users'].includes(view))) ? 'page' : undefined}
+              aria-current={(view === key || (key === 'booking' && !['vehicles', 'statistics', 'users', 'security'].includes(view))) ? 'page' : undefined}
               onClick={() => setView(key)}><Icon name={icon} />{label}</button>)}
           </nav>
           <div className="mt-auto hidden rounded-2xl bg-slate-50 p-4 lg:block">
@@ -64,8 +69,23 @@ function App() {
           <div className="flex items-center gap-3"><span className="badge">{user.isAdministrator ? 'Administrator' : 'Min konto'}</span><span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{user.firstName?.[0]}{user.lastName?.[0]}</span></div>
           </header>
           <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl p-4 sm:p-8 lg:p-10">
+        {activity && !loginNoticeDismissed && <section role={failedAttempts > 0 ? 'alert' : 'status'}
+          className={`mb-6 rounded-2xl border p-5 ${failedAttempts > 0 ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-blue-200 bg-blue-50 text-blue-950'}`}>
+          <h2 className="font-semibold">{failedAttempts > 0 ? 'Vær opmærksom på dine loginforsøg' : 'Dit login er registreret'}</h2>
+          <p className="mt-2 text-sm">{failedAttempts > 0
+            ? `Der er registreret ${failedAttempts} mislykkede loginforsøg på din konto ${activity.previousSuccessfulLoginAt ? 'siden dit seneste vellykkede login' : 'før dette login'}.`
+            : activity.previousSuccessfulLoginAt
+              ? `Dit forrige vellykkede login var ${new Date(activity.previousSuccessfulLoginAt).toLocaleString('da-DK')}.`
+              : 'Dette er dit første registrerede login.'}</p>
+          {failedAttempts > 0 && <p className="mt-2 text-sm">Kontakt den systemansvarlige, hvis du ikke genkender forsøgene.</p>}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" className="btn" onClick={() => setView('security')}>Se loginforsøg</button>
+            <button type="button" className="btn" onClick={() => setLoginNoticeDismissed(true)}>Luk beskeden</button>
+          </div>
+        </section>}
         {user.isAdministrator && view === 'statistics' ? <BookingStatisticsPage />
           : user.isAdministrator && view === 'users' ? <UsersPage />
+          : view === 'security' ? <LoginActivityPage />
           : view === 'vehicles' ? <VehiclesPage /> : <BookingPage />}
           </main>
           <footer className="px-6 pb-6 text-center text-xs text-slate-400">ParkingRealm · Parkering med overblik</footer>
@@ -87,7 +107,11 @@ function App() {
       </aside>
       <div className="flex min-h-screen flex-col justify-center px-6 py-10 sm:px-12">
         <div className="mx-auto mb-12 w-full max-w-md lg:hidden"><Brand /></div>
-        {view === 'login' ? <LoginPage onLoggedIn={setUser} /> : <RegisterPage />}
+        {view === 'login' ? <LoginPage onLoggedIn={(currentUser) => {
+          setUser(currentUser);
+          setLoginNoticeDismissed(false);
+          setView('booking');
+        }} /> : <RegisterPage />}
       <nav aria-label="Konto" className="mx-auto mt-8 w-full max-w-md border-t border-slate-200 pt-6 text-center">
         {view === 'login' ? (
           <button className="text-sm font-semibold text-brand-700 hover:text-brand-900" type="button" onClick={() => setView('register')}>

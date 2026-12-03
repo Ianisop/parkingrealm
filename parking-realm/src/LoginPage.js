@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { login } from './api/auth';
 import './RegisterPage.css';
 
@@ -14,6 +14,13 @@ export default function LoginPage({ onLoggedIn }) {
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [retryAfterSeconds, setRetryAfterSeconds] = useState(0);
+
+  useEffect(() => {
+    if (retryAfterSeconds <= 0) return;
+    const timer = setInterval(() => setRetryAfterSeconds((seconds) => Math.max(0, seconds - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [retryAfterSeconds]);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -22,6 +29,7 @@ export default function LoginPage({ onLoggedIn }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting || retryAfterSeconds > 0) return;
     setGeneralError('');
 
     const clientErrors = {};
@@ -41,6 +49,7 @@ export default function LoginPage({ onLoggedIn }) {
 
     setErrors(result.fieldErrors);
     setGeneralError(result.generalError ?? '');
+    setRetryAfterSeconds(result.retryAfterSeconds ?? 0);
     setValues((current) => ({ ...current, password: '' }));
   }
 
@@ -49,6 +58,7 @@ export default function LoginPage({ onLoggedIn }) {
       <p className="eyebrow mb-3">Godt at se dig igen</p>
       <h1>Log ind</h1>
       <p className="page-description">Din næste parkering starter her. Log ind for at fortsætte.</p>
+      <p className="mb-6 text-sm text-slate-500">Af sikkerhedshensyn registrerer vi loginforsøg. Gentagne mislykkede forsøg kan midlertidigt blokere login.</p>
 
       {generalError && (
         <p role="alert" className="register-error">
@@ -77,8 +87,8 @@ export default function LoginPage({ onLoggedIn }) {
             )}
           </div>
         ))}
-        <button className="btn btn-primary mt-2 w-full" type="submit" disabled={submitting}>
-          {submitting ? 'Logger ind…' : 'Log ind'}
+        <button className="btn btn-primary mt-2 w-full" type="submit" disabled={submitting || retryAfterSeconds > 0}>
+          {submitting ? 'Logger ind…' : retryAfterSeconds > 0 ? `Prøv igen om ${retryAfterSeconds} sek.` : 'Log ind'}
         </button>
       </form>
     </main>
