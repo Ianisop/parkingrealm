@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getCurrentUser } from './api/auth';
+import { getCurrentUser, logout, LOGOUT_ERROR } from './api/auth';
 import LoginPage from './LoginPage';
 import RegisterPage from './RegisterPage';
 import BookingPage from './BookingPage';
@@ -7,15 +7,48 @@ import VehiclesPage from './VehiclesPage';
 import BookingStatisticsPage from './BookingStatisticsPage';
 import UsersPage from './UsersPage';
 import LoginActivityPage from './LoginActivityPage';
+import ForgotPasswordPage from './ForgotPasswordPage';
+import ResetPasswordPage from './ResetPasswordPage';
 import { Brand, Icon } from './ui';
 import './RegisterPage.css';
+
+// A reset link opens the app with ?resetToken=...&email=...
+function readResetParams() {
+  const query = new URLSearchParams(window.location.search);
+  const token = query.get('resetToken');
+  const email = query.get('email');
+  return token && email ? { token, email } : null;
+}
 
 function App() {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const [view, setView] = useState('login');
   const [loginNoticeDismissed, setLoginNoticeDismissed] = useState(false);
+  const [resetParams, setResetParams] = useState(readResetParams);
+  const [notice, setNotice] = useState('');
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
 
+  function leaveResetPage(message = '') {
+    window.history.replaceState(null, '', window.location.pathname);
+    setResetParams(null);
+    setView('login');
+    setNotice(message);
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    setLogoutError('');
+    const result = await logout();
+    setLoggingOut(false);
+    if (result.ok) {
+      setUser(null);
+      setView('login');
+    } else {
+      setLogoutError(LOGOUT_ERROR);
+    }
+  }
   // Restore the login state from the session cookie, e.g. after a page reload.
   useEffect(() => {
     let active = true;
@@ -66,8 +99,9 @@ function App() {
           <h1 className="text-sm font-medium text-slate-600">
           Velkommen, {user.firstName} {user.lastName}
           </h1>
-          <div className="flex items-center gap-3"><span className="badge">{user.isAdministrator ? 'Administrator' : 'Min konto'}</span><span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{user.firstName?.[0]}{user.lastName?.[0]}</span></div>
+          <div className="flex items-center gap-3"><span className="badge">{user.isAdministrator ? 'Administrator' : 'Min konto'}</span><button type="button" className="btn" onClick={handleLogout} disabled={loggingOut}>Log ud</button><span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">{user.firstName?.[0]}{user.lastName?.[0]}</span></div>
           </header>
+          {logoutError && <p role="alert" className="mx-5 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 sm:mx-8">{logoutError}</p>}
           <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl p-4 sm:p-8 lg:p-10">
         {activity && !loginNoticeDismissed && <section role={failedAttempts > 0 ? 'alert' : 'status'}
           className={`mb-6 rounded-2xl border p-5 ${failedAttempts > 0 ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-blue-200 bg-blue-50 text-blue-950'}`}>
@@ -107,14 +141,24 @@ function App() {
       </aside>
       <div className="flex min-h-screen flex-col justify-center px-6 py-10 sm:px-12">
         <div className="mx-auto mb-12 w-full max-w-md lg:hidden"><Brand /></div>
-        {view === 'login' ? <LoginPage onLoggedIn={(currentUser) => {
-          setUser(currentUser);
-          setLoginNoticeDismissed(false);
-          setView('booking');
-        }} /> : <RegisterPage />}
+        {resetParams ? (
+          <ResetPasswordPage
+            email={resetParams.email}
+            token={resetParams.token}
+            onDone={() => leaveResetPage('Din adgangskode er nulstillet. Log ind med din nye adgangskode.')}
+            onBack={() => leaveResetPage()}
+          />
+        ) : view === 'forgot' ? <ForgotPasswordPage onBack={() => setView('login')} />
+          : view === 'login' ? <LoginPage onLoggedIn={(currentUser) => {
+            setUser(currentUser);
+            setLoginNoticeDismissed(false);
+            setView('booking');
+          }} notice={notice} onForgotPassword={() => { setNotice(''); setView('forgot'); }} />
+          : <RegisterPage />}
+      {!resetParams && view !== 'forgot' && (
       <nav aria-label="Konto" className="mx-auto mt-8 w-full max-w-md border-t border-slate-200 pt-6 text-center">
         {view === 'login' ? (
-          <button className="text-sm font-semibold text-brand-700 hover:text-brand-900" type="button" onClick={() => setView('register')}>
+          <button className="text-sm font-semibold text-brand-700 hover:text-brand-900" type="button" onClick={() => { setNotice(''); setView('register'); }}>
             Ny bruger? Opret bruger
           </button>
         ) : (
@@ -123,6 +167,7 @@ function App() {
           </button>
         )}
       </nav>
+      )}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5198';
 export const GENERAL_ERROR = 'Oprettelsen mislykkedes. Prøv igen senere.';
 export const LOGIN_INVALID = 'Email eller adgangskode er forkert, eller login er midlertidigt blokeret.';
 export const LOGIN_GENERAL_ERROR = 'Login mislykkedes. Prøv igen senere.';
+export const LOGOUT_ERROR = 'Log ud mislykkedes. Prøv igen senere.';
 
 // The API answers with English messages; the UI shows Danish ones.
 function translateServerError(field, message) {
@@ -89,6 +90,12 @@ export async function login({ email, password }) {
       // fall through to the general error below
     }
 
+    if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+  }
+
+  return { ok: false, fieldErrors: {}, generalError: LOGIN_GENERAL_ERROR };
+}
+
 export async function getLoginAttempts({ signal } = {}) {
   try {
     const response = await fetch(`${API_URL}/api/auth/login-attempts`, {
@@ -109,10 +116,47 @@ export async function getLoginAttempts({ signal } = {}) {
     return { ok: false, error: 'Loginforsøg kunne ikke hentes. Kontrollér forbindelsen, og prøv igen.' };
   }
 }
-    if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+
+export const RESET_GENERAL_ERROR = 'Handlingen mislykkedes. Prøv igen senere.';
+export const RESET_LINK_INVALID = 'Nulstillingslinket er ugyldigt eller udløbet. Anmod om et nyt link.';
+
+// The API answers the same whether or not the email belongs to an account.
+export async function forgotPassword(email) {
+  try {
+    const response = await fetch(`${API_URL}/api/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    if (response.ok) return { ok: true };
+    if (response.status === 400) return { ok: false, fieldErrors: { email: 'Email er ikke en gyldig emailadresse.' } };
+  } catch {
+    // fall through to the general error below
+  }
+  return { ok: false, fieldErrors: {}, generalError: RESET_GENERAL_ERROR };
+}
+
+export async function resetPassword({ email, token, newPassword }) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, token, newPassword }),
+    });
+  } catch {
+    return { ok: false, fieldErrors: {}, generalError: RESET_GENERAL_ERROR };
   }
 
-  return { ok: false, fieldErrors: {}, generalError: LOGIN_GENERAL_ERROR };
+  if (response.ok) return { ok: true };
+
+  if (response.status === 400) {
+    const body = await response.json().catch(() => null);
+    if (body?.errors?.password) return { ok: false, fieldErrors: { password: translateServerError('password', '') } };
+    return { ok: false, fieldErrors: {}, generalError: RESET_LINK_INVALID };
+  }
+
+  return { ok: false, fieldErrors: {}, generalError: RESET_GENERAL_ERROR };
 }
 
 // Returns the logged-in user, or null when not logged in or the API cannot be reached.
@@ -122,5 +166,15 @@ export async function getCurrentUser() {
     return response.ok ? await response.json() : null;
   } catch {
     return null;
+  }
+}
+
+// Ends the session. Network errors and non-2xx responses count as failure.
+export async function logout() {
+  try {
+    const response = await fetch(`${API_URL}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    return { ok: response.ok };
+  } catch {
+    return { ok: false };
   }
 }
