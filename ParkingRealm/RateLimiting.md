@@ -31,31 +31,7 @@ Build from the repository root:
 dotnet build ParkingRealm/ParkingRealm.csproj
 ```
 
-For a database-independent smoke test, start an isolated local instance with a small limit in one terminal:
-
-```powershell
-dotnet run --project ParkingRealm/ParkingRealm.csproj --no-launch-profile -- --environment Production --urls http://127.0.0.1:5088 --RateLimiting:PermitLimit=3 --RateLimiting:WindowSeconds=30
-```
-
-Using Production here skips development database migrations and seeding. The test only allows root requests and one unauthorized request to execute; all other routes are checked after the budget is exhausted. It sends no credentials and performs no database writes. Do not use this command to expose a production service.
-
-After the server starts, run in another terminal with Windows PowerShell 5.1 or PowerShell 7 or later:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ParkingRealm/scripts/Test-ApiRateLimiting.ps1
-```
-
-The execution-policy option applies only to that child process; it does not change the machine or user policy.
-
-The script targets loopback only and checks:
-
-- Exactly three successful requests in a fresh window.
-- HTTP 429 across every currently mapped API route and HTTP method.
-- The JSON rejection body and positive `Retry-After` value.
-- Permit replenishment after the window resets.
-- HTTP 401 on a protected route after replenishment, confirming authorization still applies.
-
-Allow approximately two rate-limit windows for completion. Do not run browsers or other clients against that instance during the test. The script's `-PermitLimit` must match the server and be at least two; its default base URI is `http://127.0.0.1:5088` and can be changed with `-BaseUri`.
+Automated coverage is limited to one representative test per documented use case. There is no separate rate-limit smoke-test script.
 
 Setting either configuration value to zero or a negative integer should prevent startup with a configuration error.
 
