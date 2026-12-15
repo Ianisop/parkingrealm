@@ -14,6 +14,7 @@ public class LoginSecurityUseCaseTests(LoginApiFactory factory) : IClassFixture<
     [Trait("UseCase", "UC20")]
     public async Task Successful_login_is_recorded_and_preserves_administrator_access()
     {
+        // Arrange
         const string password = "Passw0rd!";
         var email = $"{Guid.NewGuid():N}@example.com";
         var user = new ApplicationUser { UserName = email, Email = email, FirstName = "Test", LastName = "User" };
@@ -25,7 +26,11 @@ public class LoginSecurityUseCaseTests(LoginApiFactory factory) : IClassFixture<
         }
 
         using var client = factory.CreateLoginClient();
+
+        // Act
         using var response = await client.PostAsJsonAsync("/api/auth/login", new { email = $"  {email}  ", password });
+
+        // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl!.NoStore);
         using (var scope = factory.Services.CreateScope())
