@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: {{baseUrl}}/api/admin/users/does-not-exist
+  url: {{baseUrl}}/api/admin/users/{{unknownUserId}}
   body: json
   auth: none
 }
@@ -16,10 +16,10 @@ headers {
 
 body:json {
   {
-    "email": "ghost.{{runId}}@example.com",
-    "firstName": "Spøgelse",
-    "lastName": "Bruger",
-    "phoneNumber": "+4511223344"
+    "email": "{{unknownEmail}}",
+    "firstName": "{{createdUserFirstName}}",
+    "lastName": "{{createdUserLastName}}",
+    "phoneNumber": "{{createdUserPhone}}"
   }
 }
 

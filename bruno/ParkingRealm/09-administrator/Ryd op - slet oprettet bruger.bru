@@ -1,0 +1,29 @@
+meta {
+  name: Ryd op - slet oprettet bruger
+  type: http
+  seq: 23
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/users/{{createdUserId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+script:pre-request {
+  bru.setVar('lookupEmail', bru.getEnvVar('createdUserEmail'));
+  await bru.runRequest('09-administrator/Slå bruger op');
+  bru.setVar('createdUserId', bru.getVar('lookupId'));
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Sletter den genoprettede bruger, så "Opret bruger" kan køres igen med de samme faste data i miljøet.
+}

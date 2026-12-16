@@ -17,10 +17,16 @@ headers {
 body:json {
   {
     "email": "{{adminEmail}}",
-    "firstName": "Ændret",
-    "lastName": "Administrator",
-    "phoneNumber": "+4570000000"
+    "firstName": "{{adminEditedFirstName}}",
+    "lastName": "{{adminLastName}}",
+    "phoneNumber": "{{adminPhone}}"
   }
+}
+
+script:pre-request {
+  bru.setVar('lookupEmail', bru.getEnvVar('adminEmail'));
+  await bru.runRequest('09-administrator/Slå bruger op');
+  bru.setVar('adminId', bru.getVar('lookupId'));
 }
 
 assert {

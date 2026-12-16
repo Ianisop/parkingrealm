@@ -17,7 +17,7 @@ assert {
 
 tests {
   test("er den loggede ind bruger", function () {
-    expect(res.body.email).to.equal(bru.getVar('userEmail'));
+    expect(res.body.email).to.equal(bru.getEnvVar('userEmail'));
   });
 }
 

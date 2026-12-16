@@ -12,11 +12,11 @@ post {
 
 body:json {
   {
-    "email": "bo.{{runId}}@example.com",
-    "password": "Passw0rd!",
-    "firstName": "Bo",
-    "lastName": "Jensen",
-    "phoneNumber": "12345678"
+    "email": "{{otherEmail}}",
+    "password": "{{userPassword}}",
+    "firstName": "{{otherFirstName}}",
+    "lastName": "{{otherLastName}}",
+    "phoneNumber": "{{phoneWithoutCountryCode}}"
   }
 }
 

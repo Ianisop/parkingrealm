@@ -29,7 +29,8 @@ Kør hele collectionen med *Run* (rækkefølgen er fra mappe 00 til 09), eller e
 
 ## Bemærkninger
 
-- Testdata (email, tidsrum) genereres i `collection.bru` hver gang `Registrer bruger` sendes, så collectionen kan køres igen. Variabler som `csrfToken`, `vehicleId` og `spaceId` sættes af post-response-scripts, så kør kaldene i rækkefølge.
+- Alle testdata (emails, adgangskoder, navne, registreringsnumre, tidspunkter, ugyldige værdier) ligger i miljøet `Local` og kan ændres der. Booking-tidsrum udledes af `bookingDaysAhead`, `bookingStartHour`, `bookingDurationHours` og `bookingDayJitter` (spredning over tilfældige dage, så gentagne kørsler ikke fylder de samme pladser; 0 giver faste dage). Variabler som `csrfToken`, `vehicleId` og `spaceId` sættes af post-response-scripts, så kør kaldene i rækkefølge.
+- "Opret bruger" og redigér/slet-kaldene i mappe 09 bruger de samme `createdUser*`-data. Redigér/slet slår brugeren op via email (`Slå bruger op`), så hvert kald kan testes alene som administrator. "Ryd op - slet oprettet bruger" sletter brugeren til sidst, så collectionen kan køres igen. Slettes brugeren ikke (fx fordi en kørsel afbrydes), giver "Opret bruger"/"Registrer bruger" `400`, indtil brugeren er slettet.
 - Bruno gemmer login- og antiforgery-cookies. CSRF-tokenet er bundet til brugeren og hentes derfor igen efter hvert login (`Hent CSRF-token`).
-- Mislykkede logins tælles pr. IP (grænse 10 pr. 15 min). Mange kørsler i træk kan give `429` på login; vent eller start API'et igen.
+- Mislykkede logins tælles pr. IP (grænse 10 pr. 15 min), og API'et tillader kun 100 kald pr. minut pr. IP. En fuld kørsel bruger ca. 95 kald, så to kørsler lige efter hinanden giver `429`. Vent et minut, eller start API'et med `$env:RateLimiting__PermitLimit='1000'` (og evt. `$env:LoginSecurity__IpMaxFailedAttempts='1000'`).
 - Nulstilling med et gyldigt link kræver token fra serverloggen (simuleret email), så det kan ikke automatiseres her.

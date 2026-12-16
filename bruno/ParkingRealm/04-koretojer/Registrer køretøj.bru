@@ -16,7 +16,7 @@ headers {
 
 body:json {
   {
-    "registrationNumber": "AB12345",
+    "registrationNumber": "{{vehiclePlate}}",
     "isElectric": false
   }
 }
@@ -31,7 +31,7 @@ script:post-response {
 
 tests {
   test("køretøj gemt som ikke-elbil", function () {
-    expect(res.body.registrationNumber).to.equal('AB12345');
+    expect(res.body.registrationNumber).to.equal(bru.getEnvVar('vehiclePlate'));
     expect(res.body.isElectric).to.equal(false);
   });
 }

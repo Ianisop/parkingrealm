@@ -17,15 +17,26 @@ headers {
 body:json {
   {
     "email": "{{createdUserEmail}}",
-    "firstName": "Carla",
-    "lastName": "Christensen",
-    "phoneNumber": "+4599887766"
+    "firstName": "{{createdUserEditedFirstName}}",
+    "lastName": "{{createdUserLastName}}",
+    "phoneNumber": "{{createdUserEditedPhone}}"
   }
+}
+
+script:pre-request {
+  bru.setVar('lookupEmail', bru.getEnvVar('createdUserEmail'));
+  await bru.runRequest('09-administrator/Slå bruger op');
+  bru.setVar('createdUserId', bru.getVar('lookupId'));
 }
 
 assert {
   res.status: eq 200
-  res.body.firstName: eq Carla
+}
+
+tests {
+  test("fornavn er opdateret", function () {
+    expect(res.body.firstName).to.equal(bru.getEnvVar('createdUserEditedFirstName'));
+  });
 }
 
 docs {

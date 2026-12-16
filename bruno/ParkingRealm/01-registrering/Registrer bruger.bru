@@ -14,9 +14,9 @@ body:json {
   {
     "email": "{{userEmail}}",
     "password": "{{userPassword}}",
-    "firstName": "Anna",
-    "lastName": "Hansen",
-    "phoneNumber": "+4512345678"
+    "firstName": "{{userFirstName}}",
+    "lastName": "{{userLastName}}",
+    "phoneNumber": "{{userPhone}}"
   }
 }
 
@@ -30,7 +30,7 @@ script:post-response {
 
 tests {
   test("profil oprettet uden adgangskode i svaret", function () {
-    expect(res.body.email).to.equal(bru.getVar('userEmail'));
+    expect(res.body.email).to.equal(bru.getEnvVar('userEmail'));
     expect(res.body).to.not.have.property('password');
     expect(res.body).to.not.have.property('passwordHash');
   });

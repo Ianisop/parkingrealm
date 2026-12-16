@@ -17,7 +17,7 @@ assert {
 tests {
   test("kun egne køretøjer", function () {
     const plates = res.body.map(v => v.registrationNumber).sort();
-    expect(plates).to.deep.equal(['AB12345', 'EF12345']);
+    expect(plates).to.deep.equal([bru.getEnvVar('vehiclePlate'), bru.getEnvVar('evPlate')].sort());
   });
 }
 

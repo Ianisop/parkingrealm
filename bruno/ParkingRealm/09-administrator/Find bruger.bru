@@ -21,7 +21,7 @@ assert {
 tests {
   test("præcis én matchende bruger", function () {
     expect(res.body.length).to.equal(1);
-    expect(res.body[0].email).to.equal(bru.getVar('userEmail'));
+    expect(res.body[0].email).to.equal(bru.getEnvVar('userEmail'));
   });
 }
 

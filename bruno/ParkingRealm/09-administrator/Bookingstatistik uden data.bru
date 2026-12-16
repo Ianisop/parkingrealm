@@ -5,14 +5,14 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/api/admin/booking-statistics?start=2000-01-01T00:00:00Z&end=2000-01-02T00:00:00Z
+  url: {{baseUrl}}/api/admin/booking-statistics?start={{statsEmptyStart}}&end={{statsEmptyEnd}}
   body: none
   auth: none
 }
 
 params:query {
-  start: 2000-01-01T00:00:00Z
-  end: 2000-01-02T00:00:00Z
+  start: {{statsEmptyStart}}
+  end: {{statsEmptyEnd}}
 }
 
 assert {

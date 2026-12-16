@@ -13,10 +13,10 @@ post {
 body:json {
   {
     "email": "{{userEmailUpper}}",
-    "password": "Passw0rd!",
-    "firstName": "Anna",
-    "lastName": "Hansen",
-    "phoneNumber": "+4512345678"
+    "password": "{{userPassword}}",
+    "firstName": "{{userFirstName}}",
+    "lastName": "{{userLastName}}",
+    "phoneNumber": "{{userPhone}}"
   }
 }
 

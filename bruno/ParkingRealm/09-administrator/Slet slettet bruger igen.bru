@@ -14,6 +14,12 @@ headers {
   X-CSRF-TOKEN: {{csrfToken}}
 }
 
+script:pre-request {
+  if (!bru.getVar('createdUserId')) {
+    bru.setVar('createdUserId', bru.getEnvVar('unknownUserId'));
+  }
+}
+
 assert {
   res.status: eq 404
 }

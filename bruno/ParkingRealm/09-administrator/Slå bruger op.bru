@@ -1,0 +1,31 @@
+meta {
+  name: Slå bruger op
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/api/admin/users?search={{lookupEmail}}
+  body: none
+  auth: none
+}
+
+params:query {
+  search: {{lookupEmail}}
+}
+
+assert {
+  res.status: isNumber
+}
+
+script:post-response {
+  const email = (bru.getVar('lookupEmail') || '').toLowerCase();
+  const users = Array.isArray(res.body) ? res.body : [];
+  const match = users.find(u => u.email.toLowerCase() === email);
+  bru.setVar('lookupId', match ? match.id : bru.getEnvVar('unknownUserId'));
+}
+
+docs {
+  Hjælper: finder en brugers id ud fra email, så redigér/slet kan testes alene med de samme data som "Opret bruger".
+  Kaldes af de øvrige administrator-kald via `bru.runRequest`; kræver administratorlogin. Står sidst, så den ikke er et selvstændigt trin i en kørsel.
+}

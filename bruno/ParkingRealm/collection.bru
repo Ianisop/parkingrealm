@@ -1,40 +1,38 @@
 script:pre-request {
-  // Generates unique test data. A fresh set is created for every run, when "Registrer bruger" is sent.
+  // Derives booking intervals from the environment. Re-run when "Registrer bruger" is sent, or on first use.
   const init = () => {
-    const runId = Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+    const env = (key) => Number(bru.getEnvVar(key));
     const midnight = new Date();
     midnight.setUTCHours(0, 0, 0, 0);
     const at = (days, hour) =>
       new Date(midnight.getTime() + days * 86400000 + hour * 3600000).toISOString().replace(/\.\d{3}Z$/, 'Z');
-    // Far-future days so repeated runs never collide with earlier reservations.
-    const day = 100 + Math.floor(Math.random() * 3000);
+    // The jitter spreads runs over far-future days so repeated runs do not fill the same spaces.
+    const day = env('bookingDaysAhead') + Math.floor(Math.random() * (env('bookingDayJitter') || 0));
+    const hour = env('bookingStartHour');
+    const duration = env('bookingDurationHours');
 
-    bru.setVar('runId', runId);
-    bru.setVar('userEmail', `bruno.${runId}@example.com`);
-    bru.setVar('userEmailUpper', `BRUNO.${runId}@EXAMPLE.COM`);
-    bru.setVar('userPassword', 'Passw0rd!');
-    bru.setVar('createdUserEmail', `bruno.created.${runId}@example.com`);
+    bru.setVar('userEmailUpper', bru.getEnvVar('userEmail').toUpperCase());
 
     // 1: manual booking, 2: adjacent to 1, 3: automatic, 4: preferred location,
     // 5: facility requirements, 6: electric vehicle with charger
-    bru.setVar('slot1Start', at(day, 10));
-    bru.setVar('slot1End', at(day, 11));
-    bru.setVar('slot2End', at(day, 12));
-    bru.setVar('slot3Start', at(day + 1, 10));
-    bru.setVar('slot3End', at(day + 1, 11));
-    bru.setVar('slot4Start', at(day + 2, 10));
-    bru.setVar('slot4End', at(day + 2, 11));
-    bru.setVar('slot5Start', at(day + 3, 10));
-    bru.setVar('slot5End', at(day + 3, 11));
-    bru.setVar('slot6Start', at(day + 4, 10));
-    bru.setVar('slot6End', at(day + 4, 11));
-    bru.setVar('pastStart', at(-2, 10));
-    bru.setVar('pastEnd', at(-2, 11));
+    bru.setVar('slot1Start', at(day, hour));
+    bru.setVar('slot1End', at(day, hour + duration));
+    bru.setVar('slot2End', at(day, hour + 2 * duration));
+    bru.setVar('slot3Start', at(day + 1, hour));
+    bru.setVar('slot3End', at(day + 1, hour + duration));
+    bru.setVar('slot4Start', at(day + 2, hour));
+    bru.setVar('slot4End', at(day + 2, hour + duration));
+    bru.setVar('slot5Start', at(day + 3, hour));
+    bru.setVar('slot5End', at(day + 3, hour + duration));
+    bru.setVar('slot6Start', at(day + 4, hour));
+    bru.setVar('slot6End', at(day + 4, hour + duration));
+    bru.setVar('pastStart', at(-2, hour));
+    bru.setVar('pastEnd', at(-2, hour + duration));
     bru.setVar('statsStart', at(0, 0));
     bru.setVar('statsEnd', at(day + 10, 0));
   };
 
-  if (!bru.getVar('runId') || req.getName() === 'Registrer bruger') {
+  if (!bru.getVar('slot1Start') || req.getName() === 'Registrer bruger') {
     init();
   }
 }
@@ -43,5 +41,5 @@ docs {
   # ParkingRealm - Bruno collection
 
   Demonstrerer API'ets funktionalitet ud fra projektets usecases (`openspec/specs`).
-  Se `README.md` i denne mappe for opsætning og rækkefølge.
+  Alle testdata ligger i miljøet `Local`. Se `README.md` i denne mappe for opsætning og rækkefølge.
 }

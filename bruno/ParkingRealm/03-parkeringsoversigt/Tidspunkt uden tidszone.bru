@@ -5,14 +5,14 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/api/parking-spaces?start=2099-01-01T10:00:00&end=2099-01-01T11:00:00
+  url: {{baseUrl}}/api/parking-spaces?start={{noTimezoneStart}}&end={{noTimezoneEnd}}
   body: none
   auth: none
 }
 
 params:query {
-  start: 2099-01-01T10:00:00
-  end: 2099-01-01T11:00:00
+  start: {{noTimezoneStart}}
+  end: {{noTimezoneEnd}}
 }
 
 assert {
