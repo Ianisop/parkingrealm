@@ -1,0 +1,24 @@
+meta {
+  name: Hent CSRF-token
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/antiforgery
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  bru.setVar('csrfToken', res.body.requestToken);
+}
+
+docs {
+  Alle POST/PUT/DELETE under vehicles, reservations og admin kræver headeren `X-CSRF-TOKEN`.
+  Tokenet er bundet til den loggede ind bruger, så det skal hentes igen efter hvert login.
+}

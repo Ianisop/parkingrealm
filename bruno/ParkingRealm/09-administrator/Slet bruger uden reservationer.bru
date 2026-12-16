@@ -1,0 +1,23 @@
+meta {
+  name: Slet bruger uden reservationer
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/users/{{createdUserId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Usecase user-administration: "Delete a user without reservations" - brugeren og køretøjer fjernes helt (GDPR).
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Slet køretøj med reservation
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/api/vehicles/{{vehicleId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 409
+}
+
+docs {
+  Usecase booking-prerequisites: "Vehicle has a reservation" - et køretøj slettes aldrig så længe en reservation refererer til det.
+}

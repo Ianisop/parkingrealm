@@ -1,0 +1,19 @@
+meta {
+  name: Log ud igen
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/auth/logout
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Usecase user-logout: "Repeated logout" / "Session already expired" - logout er sikkert, selv når sessionen allerede er afsluttet.
+}

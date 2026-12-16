@@ -1,0 +1,29 @@
+meta {
+  name: Opret bruger uden CSRF-token
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "notoken.{{runId}}@example.com",
+    "password": "Passw0rd!",
+    "firstName": "Ingen",
+    "lastName": "Token",
+    "phoneNumber": "+4511223344"
+  }
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Usecase user-administration: "Missing request verification token".
+}

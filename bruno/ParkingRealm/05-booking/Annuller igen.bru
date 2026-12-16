@@ -1,0 +1,23 @@
+meta {
+  name: Annuller igen
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/reservations/{{adjacentReservationId}}/cancel
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 409
+}
+
+docs {
+  Usecase parking-reservations: "Repeated cancellation".
+}

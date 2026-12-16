@@ -1,0 +1,29 @@
+meta {
+  name: Nulstil med ugyldigt link
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/reset-password
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "token": "ugyldig-token",
+    "newPassword": "NewPassw0rd!"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.title: eq The reset link is invalid or has expired.
+}
+
+docs {
+  Et ugyldigt eller udløbet link afvises uden at afsløre regler for adgangskoder.
+  Gyldig nulstilling: kopiér `resetToken` fra serverloggen ind i `token` og send med ny adgangskode (svar `204`).
+}

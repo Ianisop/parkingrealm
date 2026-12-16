@@ -1,0 +1,31 @@
+meta {
+  name: Køretøj findes allerede
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/vehicles
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "registrationNumber": "ab12345",
+    "isElectric": false
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.registrationNumber: isDefined
+}
+
+docs {
+  Usecase booking-prerequisites: "Invalid or duplicate registration". Opslag er ikke versalfølsomt.
+}

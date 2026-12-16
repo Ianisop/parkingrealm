@@ -1,0 +1,30 @@
+meta {
+  name: Ugyldig email
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "not-an-email",
+    "password": "Passw0rd!",
+    "firstName": "Anna",
+    "lastName": "Hansen",
+    "phoneNumber": "+4512345678"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.email: isDefined
+}
+
+docs {
+  Usecase user-registration: "Malformed email".
+}

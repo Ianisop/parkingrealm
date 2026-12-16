@@ -1,0 +1,28 @@
+meta {
+  name: Mine reservationer
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/api/reservations
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("alle egne bookinger er aktive", function () {
+    const ids = res.body.map(r => r.id);
+    [bru.getVar('manualReservationId'), bru.getVar('adjacentReservationId'), bru.getVar('autoReservationId')]
+      .forEach(id => expect(ids).to.include(id));
+    expect(res.body.every(r => r.status === 'Active')).to.equal(true);
+  });
+}
+
+docs {
+  Usecase parking-reservations: "List reservations".
+}

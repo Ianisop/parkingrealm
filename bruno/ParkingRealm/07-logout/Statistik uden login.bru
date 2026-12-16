@@ -1,0 +1,24 @@
+meta {
+  name: Statistik uden login
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/admin/booking-statistics?start={{statsStart}}&end={{statsEnd}}
+  body: none
+  auth: none
+}
+
+params:query {
+  start: {{statsStart}}
+  end: {{statsEnd}}
+}
+
+assert {
+  res.status: eq 401
+}
+
+docs {
+  Usecase booking-statistics: anonym forespørgsel afvises.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Nuværende bruger
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.isAdministrator: eq false
+}
+
+tests {
+  test("er den loggede ind bruger", function () {
+    expect(res.body.email).to.equal(bru.getVar('userEmail'));
+  });
+}
+
+docs {
+  Usecase user-login: "Access while logged in" / "Login survives a page reload".
+}

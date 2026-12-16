@@ -1,0 +1,23 @@
+meta {
+  name: Slet slettet bruger igen
+  type: http
+  seq: 18
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/users/{{createdUserId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  Usecase user-administration: "User does not exist".
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Send nulstillingslink
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users/{{createdUserId}}/password-reset
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Administratoren udsteder kun et link til brugeren og ser aldrig adgangskode eller token.
+}

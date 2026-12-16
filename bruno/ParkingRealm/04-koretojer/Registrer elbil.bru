@@ -1,0 +1,35 @@
+meta {
+  name: Registrer elbil
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/vehicles
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "registrationNumber": "EF12345",
+    "isElectric": true
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.isElectric: eq true
+}
+
+script:post-response {
+  bru.setVar('evVehicleId', res.body.id);
+}
+
+docs {
+  Elbil, der kan booke ladepladser (booking-criteria).
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Anmod med ugyldig email
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/forgot-password
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "not-an-email"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.email: isDefined
+}

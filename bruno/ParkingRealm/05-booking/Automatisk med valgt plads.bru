@@ -1,0 +1,34 @@
+meta {
+  name: Automatisk med valgt plads
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "vehicleId": {{vehicleId}},
+    "start": "{{slot3Start}}",
+    "end": "{{slot3End}}",
+    "mode": "automatic",
+    "parkingSpaceId": {{spaceId}}
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.parkingSpaceId: isDefined
+}
+
+docs {
+  Automatisk tildeling accepterer ikke en valgt plads.
+}

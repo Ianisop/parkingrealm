@@ -1,0 +1,34 @@
+meta {
+  name: Andens køretøj
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "vehicleId": 999999,
+    "start": "{{slot3Start}}",
+    "end": "{{slot3End}}",
+    "mode": "automatic",
+    "parkingSpaceId": null
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.vehicleId: isDefined
+}
+
+docs {
+  Usecase booking-criteria: "Another customer's vehicle" - et køretøj, der ikke tilhører kontoen, afvises (samme svar som for ukendt køretøj).
+}

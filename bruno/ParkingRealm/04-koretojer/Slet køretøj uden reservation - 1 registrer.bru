@@ -1,0 +1,34 @@
+meta {
+  name: Slet køretøj uden reservation - 1 registrer
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/vehicles
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "registrationNumber": "CD12345",
+    "isElectric": false
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  bru.setVar('tempVehicleId', res.body.id);
+}
+
+docs {
+  Trin 1 af 2: registrerer CD12345, som slettes igen i næste kald (usecase "Delete own unreferenced vehicle").
+}

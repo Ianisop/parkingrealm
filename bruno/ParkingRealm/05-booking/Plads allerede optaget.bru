@@ -1,0 +1,33 @@
+meta {
+  name: Plads allerede optaget
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "vehicleId": {{evVehicleId}},
+    "start": "{{slot1Start}}",
+    "end": "{{slot1End}}",
+    "mode": "manual",
+    "parkingSpaceId": {{spaceId}}
+  }
+}
+
+assert {
+  res.status: eq 409
+}
+
+docs {
+  Usecase parking-reservations: "Space taken after display" - overlappende reservationer på samme plads forhindres.
+}

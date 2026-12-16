@@ -1,0 +1,23 @@
+meta {
+  name: Annuller ukendt reservation
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/api/reservations/999999/cancel
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  Usecase parking-reservations: "Cancel someone else's reservation" / "missing reservation" - samme svar for ukendt og andres reservation.
+}

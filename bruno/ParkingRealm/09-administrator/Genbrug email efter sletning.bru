@@ -1,0 +1,33 @@
+meta {
+  name: Genbrug email efter sletning
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{createdUserEmail}}",
+    "password": "Passw0rd!",
+    "firstName": "Carl",
+    "lastName": "Christensen",
+    "phoneNumber": "+4511223344"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  Usecase user-administration: "Email can be reused after deletion".
+}

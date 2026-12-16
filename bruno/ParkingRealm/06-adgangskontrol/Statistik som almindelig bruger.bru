@@ -1,0 +1,24 @@
+meta {
+  name: Statistik som almindelig bruger
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/admin/booking-statistics?start={{statsStart}}&end={{statsEnd}}
+  body: none
+  auth: none
+}
+
+params:query {
+  start: {{statsStart}}
+  end: {{statsEnd}}
+}
+
+assert {
+  res.status: eq 403
+}
+
+docs {
+  Usecase booking-statistics: "Ordinary or anonymous request" - almindelige brugere har ingen administratorrettigheder.
+}

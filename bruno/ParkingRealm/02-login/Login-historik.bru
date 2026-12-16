@@ -1,0 +1,27 @@
+meta {
+  name: Login-historik
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/auth/login-attempts
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("indeholder vellykkede og mislykkede forsøg", function () {
+    const outcomes = res.body.map(a => a.outcome);
+    expect(outcomes).to.include('Succeeded');
+    expect(outcomes).to.include('Failed');
+  });
+}
+
+docs {
+  Brugerens seneste login-forsøg (op til 50) med tidspunkt, IP og udfald (login-sikkerhed).
+}

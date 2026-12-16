@@ -1,0 +1,23 @@
+meta {
+  name: Manglende oplysninger
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Usecase user-login: "Missing credentials sent directly to the API".
+}

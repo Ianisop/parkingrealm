@@ -1,0 +1,34 @@
+meta {
+  name: Elbil med ladeplads
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "vehicleId": {{evVehicleId}},
+    "start": "{{slot6Start}}",
+    "end": "{{slot6End}}",
+    "mode": "automatic",
+    "parkingSpaceId": null,
+    "requiresCharger": true
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+docs {
+  Usecase booking-criteria: elbil kan kræve en ladeplads. Serveren afgør elbil-status ud fra køretøjets gemte klassifikation.
+}

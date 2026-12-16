@@ -1,0 +1,40 @@
+meta {
+  name: Automatisk med foretrukken placering
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "vehicleId": {{vehicleId}},
+    "start": "{{slot4Start}}",
+    "end": "{{slot4End}}",
+    "mode": "automatic",
+    "parkingSpaceId": null,
+    "preferredSpaceId": {{spaceId}}
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+tests {
+  test("ledig foretrukken plads tildeles", function () {
+    expect(res.body.parkingSpaceId).to.equal(bru.getVar('spaceId'));
+  });
+}
+
+docs {
+  Usecase booking-criteria: pladser rangeres efter Manhattan-afstand til den foretrukne plads. Den foretrukne plads er ledig, så den vælges.
+}

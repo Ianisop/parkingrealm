@@ -1,0 +1,38 @@
+meta {
+  name: Oversigt for tidsrum
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/parking-spaces?start={{slot1Start}}&end={{slot1End}}
+  body: none
+  auth: none
+}
+
+params:query {
+  start: {{slot1Start}}
+  end: {{slot1End}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  // Standard spaces only: accessible and charger spaces are reserved for matching needs.
+  const free = res.body.find(s => s.isAvailable && !s.isAccessible && !s.hasCharger);
+  if (free) {
+    bru.setVar('spaceId', free.id);
+  }
+}
+
+tests {
+  test("en ledig standardplads fundet til tidsrummet", function () {
+    expect(bru.getVar('spaceId')).to.be.a('number');
+  });
+}
+
+docs {
+  Usecase parking-availability. Gemmer første ledige standardplads som `spaceId` til selvvalg i booking.
+}

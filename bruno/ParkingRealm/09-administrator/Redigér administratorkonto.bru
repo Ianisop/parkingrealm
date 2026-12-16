@@ -1,0 +1,32 @@
+meta {
+  name: Redigér administratorkonto
+  type: http
+  seq: 14
+}
+
+put {
+  url: {{baseUrl}}/api/admin/users/{{adminId}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{adminEmail}}",
+    "firstName": "Ændret",
+    "lastName": "Administrator",
+    "phoneNumber": "+4570000000"
+  }
+}
+
+assert {
+  res.status: eq 403
+}
+
+docs {
+  Usecase user-administration: "Administrator accounts cannot be edited".
+}

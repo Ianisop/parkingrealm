@@ -1,0 +1,23 @@
+meta {
+  name: Slet bruger med reservationer
+  type: http
+  seq: 21
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/users/{{userId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Usecase user-administration: "Delete a user with reservations". Reservationer og statistik bevares, men alle personoplysninger fjernes (anonymisering).
+}

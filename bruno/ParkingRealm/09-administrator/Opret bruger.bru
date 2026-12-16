@@ -1,0 +1,38 @@
+meta {
+  name: Opret bruger
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{createdUserEmail}}",
+    "password": "Passw0rd!",
+    "firstName": "Carl",
+    "lastName": "Christensen",
+    "phoneNumber": "+4511223344"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.isAdministrator: eq false
+}
+
+script:post-response {
+  bru.setVar('createdUserId', res.body.id);
+}
+
+docs {
+  Usecase user-administration: "Successful creation".
+}

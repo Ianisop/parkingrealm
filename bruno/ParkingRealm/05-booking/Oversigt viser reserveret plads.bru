@@ -1,0 +1,31 @@
+meta {
+  name: Oversigt viser reserveret plads
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/parking-spaces?start={{slot1Start}}&end={{slot1End}}
+  body: none
+  auth: none
+}
+
+params:query {
+  start: {{slot1Start}}
+  end: {{slot1End}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("den bookede plads er ikke ledig", function () {
+    const space = res.body.find(s => s.id === bru.getVar('spaceId'));
+    expect(space.isAvailable).to.equal(false);
+  });
+}
+
+docs {
+  Usecase parking-availability: "Reserved space".
+}

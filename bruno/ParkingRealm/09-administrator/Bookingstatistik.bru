@@ -1,0 +1,34 @@
+meta {
+  name: Bookingstatistik
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/admin/booking-statistics?start={{statsStart}}&end={{statsEnd}}
+  body: none
+  auth: none
+}
+
+params:query {
+  start: {{statsStart}}
+  end: {{statsEnd}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.hasData: eq true
+}
+
+tests {
+  test("antal og dagligt mønster", function () {
+    expect(res.body.total).to.be.greaterThan(0);
+    expect(res.body.cancelled).to.be.greaterThan(0);
+    expect(res.body.total).to.equal(res.body.active + res.body.cancelled);
+    expect(res.body.days.length).to.be.greaterThan(0);
+  });
+}
+
+docs {
+  Usecase booking-statistics: "Bookings exist" / "Trusted administrator request".
+}

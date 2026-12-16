@@ -1,0 +1,27 @@
+meta {
+  name: Uden CSRF-token
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/vehicles
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "registrationNumber": "CD12345",
+    "isElectric": false
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.title: eq Invalid request verification token.
+}
+
+docs {
+  Usecase booking-prerequisites: "Anonymous or unprotected deletion" / skrivning uden request verification token afvises.
+}

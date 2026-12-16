@@ -1,0 +1,25 @@
+meta {
+  name: Booking uden CSRF-token
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "vehicleId": {{vehicleId}},
+    "start": "{{slot3Start}}",
+    "end": "{{slot3End}}",
+    "mode": "automatic",
+    "parkingSpaceId": null
+  }
+}
+
+assert {
+  res.status: eq 400
+}

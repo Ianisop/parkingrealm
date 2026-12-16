@@ -1,0 +1,35 @@
+meta {
+  name: Ingen plads opfylder alle krav
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "vehicleId": {{evVehicleId}},
+    "start": "{{slot5Start}}",
+    "end": "{{slot5End}}",
+    "mode": "automatic",
+    "parkingSpaceId": null,
+    "requiresAccessible": true,
+    "requiresCharger": true
+  }
+}
+
+assert {
+  res.status: eq 409
+}
+
+docs {
+  Usecase booking-criteria: "No matching spaces". Handicap og lader skal findes på samme plads. I Development-layoutet (20 pladser) overlapper grupperne ikke, så der er ingen match og ingen booking.
+}

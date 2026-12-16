@@ -1,0 +1,26 @@
+meta {
+  name: Bookingstatistik uden data
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/admin/booking-statistics?start=2000-01-01T00:00:00Z&end=2000-01-02T00:00:00Z
+  body: none
+  auth: none
+}
+
+params:query {
+  start: 2000-01-01T00:00:00Z
+  end: 2000-01-02T00:00:00Z
+}
+
+assert {
+  res.status: eq 200
+  res.body.hasData: eq false
+  res.body.total: eq 0
+}
+
+docs {
+  Usecase booking-statistics: "No bookings exist" - `hasData: false` betyder intet datagrundlag, ikke en trend.
+}

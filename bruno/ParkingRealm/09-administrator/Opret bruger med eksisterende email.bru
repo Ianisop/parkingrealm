@@ -1,0 +1,34 @@
+meta {
+  name: Opret bruger med eksisterende email
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{createdUserEmail}}",
+    "password": "Passw0rd!",
+    "firstName": "Carl",
+    "lastName": "Christensen",
+    "phoneNumber": "+4511223344"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.email: isDefined
+}
+
+docs {
+  Usecase user-administration: "Duplicate email".
+}

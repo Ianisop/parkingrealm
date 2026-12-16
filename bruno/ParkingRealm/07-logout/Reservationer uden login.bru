@@ -1,0 +1,19 @@
+meta {
+  name: Reservationer uden login
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/reservations
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}
+
+docs {
+  Usecase parking-reservations: "Anonymous reservation request" / user-logout: "Access after logout".
+}

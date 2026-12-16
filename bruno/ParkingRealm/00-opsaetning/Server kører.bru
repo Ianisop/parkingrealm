@@ -1,0 +1,20 @@
+meta {
+  name: Server kører
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Kontrollerer at API'et svarer. Start det med `dotnet run --launch-profile http` i `ParkingRealm/`.
+  Registreringsnummer-mocken skal også køre (`dotnet run --project ParkingRealm.RegistryMock`) før køretøjer kan registreres.
+}

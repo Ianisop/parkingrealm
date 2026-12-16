@@ -1,0 +1,30 @@
+meta {
+  name: Liste brugere
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/admin/users
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("ingen sikkerhedsdata eksponeres", function () {
+    expect(res.body.length).to.be.greaterThan(0);
+    const keys = Object.keys(res.body[0]);
+    expect(keys).to.have.members(['id', 'email', 'firstName', 'lastName', 'phoneNumber', 'isAdministrator']);
+  });
+  test("svaret caches ikke", function () {
+    expect(res.getHeader('cache-control')).to.include('no-store');
+  });
+}
+
+docs {
+  Usecase user-administration: "List users", "No security data exposed", "User data responses are not cached".
+}

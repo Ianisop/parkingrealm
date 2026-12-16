@@ -1,0 +1,26 @@
+meta {
+  name: Forkert adgangskode
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "password": "Wrong123!"
+  }
+}
+
+assert {
+  res.status: eq 401
+}
+
+docs {
+  Usecase user-login: "Wrong password". Tæller som mislykket forsøg (kontolås efter 5, IP-grænse efter 10 pr. 15 min).
+}

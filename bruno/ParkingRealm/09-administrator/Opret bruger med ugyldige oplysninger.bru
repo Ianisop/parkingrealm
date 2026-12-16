@@ -1,0 +1,27 @@
+meta {
+  name: Opret bruger med ugyldige oplysninger
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/admin/users
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Usecase user-administration: "Invalid or missing details".
+}

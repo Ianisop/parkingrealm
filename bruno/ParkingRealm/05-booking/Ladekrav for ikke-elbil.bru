@@ -1,0 +1,35 @@
+meta {
+  name: Ladekrav for ikke-elbil
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "vehicleId": {{vehicleId}},
+    "start": "{{slot6Start}}",
+    "end": "{{slot6End}}",
+    "mode": "automatic",
+    "parkingSpaceId": null,
+    "requiresCharger": true
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.requiresCharger: isDefined
+}
+
+docs {
+  Usecase booking-criteria: "Missing or invalid criteria" - en ikke-elbil kan ikke booke en ladeplads.
+}

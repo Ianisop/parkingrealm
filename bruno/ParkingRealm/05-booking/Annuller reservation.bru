@@ -1,0 +1,24 @@
+meta {
+  name: Annuller reservation
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/reservations/{{adjacentReservationId}}/cancel
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq Cancelled
+}
+
+docs {
+  Usecase parking-reservations: "Cancel own reservation".
+}

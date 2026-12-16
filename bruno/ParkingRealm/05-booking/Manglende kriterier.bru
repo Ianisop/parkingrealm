@@ -1,0 +1,33 @@
+meta {
+  name: Manglende kriterier
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/reservations
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("fejl for køretøj, tidsrum og tildeling", function () {
+    expect(res.body.errors).to.include.keys('vehicleId', 'start', 'end', 'mode');
+  });
+}
+
+docs {
+  Usecase booking-criteria: "Missing or invalid criteria".
+}

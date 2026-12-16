@@ -1,0 +1,24 @@
+meta {
+  name: Bookingstatistik ugyldigt tidsrum
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/admin/booking-statistics?start=2099-01-02T00:00:00Z&end=2099-01-01T00:00:00Z
+  body: none
+  auth: none
+}
+
+params:query {
+  start: 2099-01-02T00:00:00Z
+  end: 2099-01-01T00:00:00Z
+}
+
+assert {
+  res.status: eq 400
+}
+
+docs {
+  Usecase booking-statistics: "Invalid reporting interval".
+}

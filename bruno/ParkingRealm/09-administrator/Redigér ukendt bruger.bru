@@ -1,0 +1,32 @@
+meta {
+  name: Redigér ukendt bruger
+  type: http
+  seq: 15
+}
+
+put {
+  url: {{baseUrl}}/api/admin/users/does-not-exist
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "ghost.{{runId}}@example.com",
+    "firstName": "Spøgelse",
+    "lastName": "Bruger",
+    "phoneNumber": "+4511223344"
+  }
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  Usecase user-administration: "User does not exist".
+}

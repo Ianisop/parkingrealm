@@ -1,0 +1,23 @@
+meta {
+  name: Slet køretøj uden reservation - 2 slet
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/api/vehicles/{{tempVehicleId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Usecase booking-prerequisites: "Delete own unreferenced vehicle".
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Login til slettet konto
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "password": "{{userPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 401
+}
+
+docs {
+  Usecase user-login: "Login to a deleted account" - samme svar som for forkert adgangskode.
+}

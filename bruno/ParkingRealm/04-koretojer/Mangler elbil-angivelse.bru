@@ -1,0 +1,30 @@
+meta {
+  name: Mangler elbil-angivelse
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/vehicles
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "registrationNumber": "CD12345"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.isElectric: isDefined
+}
+
+docs {
+  Brugeren skal aktivt angive om køretøjet er elektrisk; `false` er et gyldigt svar, manglende er ikke.
+}

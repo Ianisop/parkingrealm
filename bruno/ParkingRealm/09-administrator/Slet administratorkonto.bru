@@ -1,0 +1,23 @@
+meta {
+  name: Slet administratorkonto
+  type: http
+  seq: 20
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/users/{{adminId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 403
+}
+
+docs {
+  Usecase user-administration: "Administrator accounts cannot be deleted".
+}

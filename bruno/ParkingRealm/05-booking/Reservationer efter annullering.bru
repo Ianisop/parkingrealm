@@ -1,0 +1,27 @@
+meta {
+  name: Reservationer efter annullering
+  type: http
+  seq: 21
+}
+
+get {
+  url: {{baseUrl}}/api/reservations
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("annulleret reservation bevares som historik", function () {
+    const cancelled = res.body.find(r => r.id === bru.getVar('adjacentReservationId'));
+    expect(cancelled.status).to.equal('Cancelled');
+    expect(cancelled.cancelledAt).to.exist;
+  });
+}
+
+docs {
+  Historikken bevares: annulleringen markerer kun reservationen som Cancelled.
+}

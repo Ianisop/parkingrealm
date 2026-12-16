@@ -1,0 +1,29 @@
+meta {
+  name: Manglende felter
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("en fejl pr. felt", function () {
+    expect(res.body.errors).to.have.all.keys('email', 'password', 'firstName', 'lastName', 'phoneNumber');
+  });
+}
+
+docs {
+  Usecase user-registration: "Missing required detail" / "Invalid details sent directly to the API".
+}

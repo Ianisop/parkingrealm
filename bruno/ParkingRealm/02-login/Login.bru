@@ -1,0 +1,33 @@
+meta {
+  name: Login
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "password": "{{userPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.isAdministrator: eq false
+}
+
+tests {
+  test("sessionscookie sat", function () {
+    expect(res.getHeader('set-cookie')).to.exist;
+  });
+}
+
+docs {
+  Usecase user-login: "Successful login" og "No elevated rights after login". Bruno gemmer cookien og sender den med de følgende kald.
+}

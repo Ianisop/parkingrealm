@@ -1,0 +1,26 @@
+meta {
+  name: Log ind igen
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "password": "{{userPassword}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Usecase user-logout: "Logging in again after logout".
+}

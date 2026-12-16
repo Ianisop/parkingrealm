@@ -1,0 +1,19 @@
+meta {
+  name: Log ud før administrator
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/auth/logout
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}
+
+docs {
+  Afslutter brugerens session, så administrator-flowet starter rent.
+}

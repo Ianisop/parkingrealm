@@ -1,0 +1,23 @@
+meta {
+  name: Slet ukendt køretøj
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/api/vehicles/999999
+  body: none
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  Usecase booking-prerequisites: "Unknown or another customer's vehicle" - samme svar for ukendt og andres køretøj.
+}

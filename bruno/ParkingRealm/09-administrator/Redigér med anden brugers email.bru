@@ -1,0 +1,33 @@
+meta {
+  name: Redigér med anden brugers email
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/api/admin/users/{{createdUserId}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "firstName": "Carla",
+    "lastName": "Christensen",
+    "phoneNumber": "+4599887766"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.email: isDefined
+}
+
+docs {
+  Usecase user-administration: "Email already in use by another user".
+}

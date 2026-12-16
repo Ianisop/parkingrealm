@@ -1,0 +1,26 @@
+meta {
+  name: Mine køretøjer
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/vehicles
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("kun egne køretøjer", function () {
+    const plates = res.body.map(v => v.registrationNumber).sort();
+    expect(plates).to.deep.equal(['AB12345', 'EF12345']);
+  });
+}
+
+docs {
+  Usecase booking-prerequisites: "View and register a vehicle" / "Another customer's vehicles".
+}

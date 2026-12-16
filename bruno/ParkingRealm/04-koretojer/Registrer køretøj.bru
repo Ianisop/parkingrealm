@@ -1,0 +1,41 @@
+meta {
+  name: Registrer køretøj
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/vehicles
+  body: json
+  auth: none
+}
+
+headers {
+  X-CSRF-TOKEN: {{csrfToken}}
+}
+
+body:json {
+  {
+    "registrationNumber": "AB12345",
+    "isElectric": false
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:post-response {
+  bru.setVar('vehicleId', res.body.id);
+}
+
+tests {
+  test("køretøj gemt som ikke-elbil", function () {
+    expect(res.body.registrationNumber).to.equal('AB12345');
+    expect(res.body.isElectric).to.equal(false);
+  });
+}
+
+docs {
+  Usecase booking-prerequisites: "Register and list own vehicle". Kræver at ParkingRealm.RegistryMock kører (AB12345, CD12345, EF12345).
+}

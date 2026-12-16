@@ -1,0 +1,19 @@
+meta {
+  name: Nuværende bruger efter logout
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/auth/me
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}
+
+docs {
+  Usecase user-logout: "Current user after logout" / user-login: "Access without being logged in".
+}

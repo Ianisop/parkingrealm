@@ -1,0 +1,25 @@
+meta {
+  name: Ugyldigt tidsrum
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/parking-spaces?start=2099-01-01T11:00:00Z&end=2099-01-01T10:00:00Z
+  body: none
+  auth: none
+}
+
+params:query {
+  start: 2099-01-01T11:00:00Z
+  end: 2099-01-01T10:00:00Z
+}
+
+assert {
+  res.status: eq 400
+  res.body.errors.end: isDefined
+}
+
+docs {
+  Usecase parking-availability: "Invalid interval". Slut før start afvises.
+}
