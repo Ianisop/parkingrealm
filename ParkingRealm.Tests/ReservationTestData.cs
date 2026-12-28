@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ParkingRealm.Data;
+using ParkingRealm.Endpoints;
 
 namespace ParkingRealm.Tests;
 
@@ -14,29 +15,38 @@ internal sealed class ReservationTestData(ApiFactory factory, HttpClient client,
     public string OwnerId { get; } = ownerId;
     public int VehicleId { get; } = vehicleId;
     public int SpaceId { get; } = spaceId;
-    public DateTimeOffset Start { get; } = DateTimeOffset.UtcNow.AddDays(1);
+    public DateTimeOffset Start { get; } = new(DateTime.UtcNow.Date.AddDays(1).AddHours(10));
+    public DateTimeOffset End => Start.AddHours(1);
+    public ReservationRequest Request => new(VehicleId, Start.ToString("O"), End.ToString("O"), "manual", SpaceId);
+    public string IntervalQuery => $"start={Start.UtcDateTime:O}&end={End.UtcDateTime:O}";
+    public string AvailabilityUrl => $"/api/parking-spaces?{IntervalQuery}";
 
-    public static async Task<ReservationTestData> CreateAsync(ApiFactory factory, bool isElectric = false)
+    public async Task<int> BookAsync(ReservationRequest? request = null)
+    {
+        using var response = await Client.PostAsJsonAsync("/api/reservations", request ?? Request);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var reservation = await response.Content.ReadFromJsonAsync<JsonElement>();
+        return reservation.GetProperty("id").GetInt32();
+    }
+
+    public static async Task<ReservationTestData> CreateAsync(ApiFactory factory)
     {
         var client = await BookingCustomer.LoginAsync(factory);
         var user = await client.GetFromJsonAsync<JsonElement>("/api/auth/me");
-        var response = await client.PostAsJsonAsync("/api/vehicles", new { registrationNumber = "AB12345", isElectric });
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        var vehicle = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var vehicleId = await BookingCustomer.RegisterVehicleAsync(client);
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var space = new ParkingSpace { Row = Random.Shared.Next(1, 1000000), Column = 0 };
+        var space = new ParkingSpace { Row = 1, Column = 1 };
         db.ParkingSpaces.Add(space);
         await db.SaveChangesAsync();
-        return new(factory, client, user.GetProperty("id").GetString()!, vehicle.GetProperty("id").GetInt32(), space.Id);
+        return new(factory, client, user.GetProperty("id").GetString()!, vehicleId, space.Id);
     }
 
-    public async Task<int> AddSpaceAsync(int column, bool isAccessible = false, bool hasCharger = false)
+    public async Task<int> AddSpaceAsync(int column)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var row = await db.ParkingSpaces.Where(s => s.Id == SpaceId).Select(s => s.Row).SingleAsync();
-        var space = new ParkingSpace { Row = row, Column = column, IsAccessible = isAccessible, HasCharger = hasCharger };
+        var space = new ParkingSpace { Row = 1, Column = column };
         db.ParkingSpaces.Add(space);
         await db.SaveChangesAsync();
         additionalSpaceIds.Add(space.Id);

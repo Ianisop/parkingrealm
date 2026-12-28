@@ -76,7 +76,7 @@ Login bruger en cookie (Identity cookie authentication). API'et sætter en HttpO
 
 Cookie-login forudsætter, at React-appen og API'et ligger på samme *site*. Lokalt er `localhost:3000` og `localhost:5198` samme site, og API'et tillader kun `http://localhost:3000` med credentials i Development. Brug samme domæne/reverse proxy i produktion. Deployment på forskellige sites kræver særskilt konfiguration af både login- og antiforgery-cookies samt CORS og er ikke standardopsætningen.
 
-Login og `/api/auth/me` returnerer også `isAdministrator`. Almindelige brugere får ingen administratorrolle. Der er endnu ikke logout eller lockout.
+Login og `/api/auth/me` returnerer også `isAdministrator`. Almindelige brugere får ingen administratorrolle. `POST /api/auth/logout` afslutter sessionen. Se [loginbegrænsninger](ParkingRealm/LoginSecurity.md) og [API-begrænsninger](ParkingRealm/RateLimiting.md).
 
 ## Booking
 
@@ -146,6 +146,41 @@ Status er baseret på reservationer og er **ikke** en måling af fysisk belægni
 ## Tests
 
 ```powershell
-dotnet test ParkingRealm.Tests      # bruger en midlertidig LocalDB-database, ParkingRealm_Tests
+dotnet test .\ParkingRealm.Tests
+dotnet test .\ParkingRealm.Tests --filter "UseCase=UC07"  # kun pladsvalg
 cd parking-realm; npm run build # frontend tests removed; validate production compilation
 ```
+
+Backendtestene kræver .NET 10 og SQL Server LocalDB (`MSSQLLocalDB`). Hver kørsel bruger
+unikke, midlertidige testdatabaser, som fjernes efter kørslen. Køretøjsregistret behøver
+ikke at køre: UC03 simulerer opslagets resultat, mens UC17 tester den rigtige HTTP-klient
+med lokale, simulerede HTTP-svar.
+
+I [ParkingRealm.Tests](./ParkingRealm.Tests) har hver ny use case sin egen fil og et
+`UseCase`-mærke. Hver test har en engelsk scenariekommentar og følger Arrange, Act, Assert.
+
+Der er 29 testtilfælde: 23 for UC01–17 og 6 for UC18–21. Tallene i parentes angiver antallet af testtilfælde.
+
+| UC | Testområde | Hvad testes? |
+| --- | --- | --- |
+| UC01 – Opret bruger (2) | Brugeroprettelse | Gyldige oplysninger opretter en bruger med en hashet adgangskode. Manglende fornavn og telefonnummer uden landekode afvises. |
+| UC02 – Log ind (2) | Autentifikation | Korrekt adgangskode giver adgang, også med ændret brug af store og små bogstaver i mailadressen. Forkert adgangskode giver ingen session. |
+| UC03 – Registrer køretøj (3) | Køretøjsregistrering | Et gyldigt køretøj vises kun for ejeren. Et tomt registreringsnummer eller et utilgængeligt register forhindrer oprettelse. |
+| UC04 – Slet køretøj (1) | Køretøjshåndtering | Ejeren kan slette et køretøj uden reservationer, hvorefter det forsvinder fra listen. |
+| UC05 – Se ledige parkeringspladser (2) | Parkeringsstatus | Oversigten skelner mellem en ledig og en reserveret plads. Ugyldig starttid og manglende sluttid giver valideringsfejl. |
+| UC06 – Book parkeringsplads (1) | Bookinglogik | En aktiv reservation gemmes med den valgte plads, det valgte køretøj og det angivne tidsrum. |
+| UC07 – Vælg parkeringsplads (1) | Pladsvalg | En tidligere ledig plads kan ikke bookes, hvis en anden bruger har reserveret den inden bekræftelsen. |
+| UC08 – Angiv bookingkriterier (2) | Kriterievalidering | Et gyldigt tidsrum omregnes til UTC. En sluttid før starttidspunktet afvises. |
+| UC09 – Annuller reservation (1) | Reservationshåndtering | Annulleringen bevares i historikken, og pladsen kan bookes igen i samme tidsrum. |
+| UC10 – Log ind som administrator (1) | Administratorautentifikation | En administrator kan logge ind og få adgang til brugerlisten. |
+| UC11 – Administrer brugere (2) | Brugeradministration | En administrator kan oprette, redigere og slette en bruger. En almindelig bruger kan ikke oprette konti via administratorfunktionen. |
+| UC12 – Se parkeringshusets status (1) | Kapacitet og reservationsstatus | **Delvist:** Antal pladser og aktuel status ved igangværende og fremtidige reservationer. Fysisk belægning måles ikke. |
+| UC13 – Se bookingstatistik (1) | Statistikberegning | Én aktiv og én annulleret reservation tælles hver for sig og som to i alt. |
+| UC14 – Se belægningsgrad (0) | Belægningsberegning | **Ikke testet:** Systemet beregner ikke en belægningsprocent. |
+| UC15 – Se fremmødestatistik (0) | Fremmødeberegning | **Ikke testet:** Der er ingen registrerede ankomster at sammenholde med reservationerne. |
+| UC16 – Se indtægtsstatistik (0) | Indtægtsberegning | **Ikke testet:** Systemet beregner ikke aktuel eller forventet indtjening. |
+| UC17 – Opslag på registreringsnummer (3) | API-integration | Registerklienten sender en korrekt GET-forespørgsel og håndterer et matchende svar, ugyldig JSON og en serverfejl. |
+| UC18 – Log ud (2) | Sessionshåndtering | Efter logout mister en bruger adgangen til sin profil, og en administrator mister adgangen til brugerlisten. |
+| UC19 – Rate limiting (2) | Begrænsning af loginforsøg og API-kald | Loginforsøg og almindelige API-kald testes med hver sin grænse pr. IP-adresse. Når grænsen er nået, afvises næste kald med HTTP 429 og en ventetid i `Retry-After`. |
+| UC20 – Loginsikkerhed (1) | Registrering af login | Et vellykket login registreres med bruger, IP-adresse og tidspunkt, og administratorrettigheder bevares. |
+| UC21 – Nulstil adgangskode (1) | Nulstilling af adgangskode | Efter brug af et nulstillingslink afvises den gamle adgangskode, og den nye giver adgang. |

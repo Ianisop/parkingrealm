@@ -31,7 +31,9 @@ Build from the repository root:
 dotnet build ParkingRealm/ParkingRealm.csproj
 ```
 
-Automated coverage is limited to one representative test per documented use case. There is no separate rate-limit smoke-test script.
+Run `dotnet test .\ParkingRealm.Tests --filter "UseCase=UC19"` from the repository root.
+The two tests set the login failure limit and the shared API request limit to one on separate test servers.
+Both check that the next request returns HTTP 429 with a positive `Retry-After` delay.
 
 Setting either configuration value to zero or a negative integer should prevent startup with a configuration error.
 
